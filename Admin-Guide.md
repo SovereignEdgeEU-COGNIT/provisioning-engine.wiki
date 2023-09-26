@@ -43,17 +43,7 @@ The following ruby gems are required. They will be installed automatically by `.
 
 ### Pre requirements
 
-
-Each serverless runtime is associated to a running oneflow service. This service is the result of a service template instantiation. This template is a map from the functions defined in the runtime specification. It can be configured at `/etc/provision-engine/engine.conf`
-
-
-```yaml
-# nature -> A flow template with a FasS role called nature
-# nature-s3 -> A flow template with a FasS role called nature and a DaaS role called s3
-:mapping:
-:nature: 0
-:nature-s3: 3
-```
+You can customize the engine server at `/etc/provision-engine/engine.conf`
 
 
 ## Service control
@@ -73,7 +63,7 @@ provision-engine-server stopped
 ### Logs
 
 
-The log files for the different engine components can be found at `/var/log/provision-engine/`. You can customize the log level at `/etc/provision-engine/engine.conf`
+The log files for the different engine components can be found at `/var/log/provision-engine/`.
 
 
 ```yaml
