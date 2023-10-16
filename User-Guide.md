@@ -7,67 +7,7 @@
 | Update Serverless Runtime   | PUT    | /serverless-runtimes/{id}     | JSON representation of the updated serverless-runtime object | Status code 200 (OK) with the updated serverless-runtime object       |
 | Delete Serverless Runtime   | DELETE | /serverless-runtimes/{id}     | -                                                    | Status code 204 (No Content) if successful                             |
 
-## CLI Client Tool
-
-The client tool `http_cli.rb` is a ruby http client that can be used to easily interact with the provision engine using the CLI. It is meant to be a convenient alternative to using curl. Change the variables USERNAME and PASSWORD inside the `SimpleHttpClient` class according to your credentials.
-
-```text
-client.rb [get|post|put|delete] <URI> <JSON file path (for POST and PUT only)>
-```
-
-For example
-
-```text
-./client.rb post http://localhost:1337/serverless-runtimes runtime_spec.json
-```
-
-However you can use any regular HTTP Client for this. Basic authentication is required.
-
-### Example runtime specifications
-
-FaaS only runtime. Resulting service will create a VM with the default nature role VM Template contents.
-
-```json
-{
-  "SERVERLESS_RUNTIME": {
-    "FAAS": {
-      "FLAVOUR": "nature"
-    },
-    "SCHEDULING": {},
-    "DEVICE_INFO": {}
-  }
-}
-```
-
-FaaS + DaaS + Custom VM requirements + Name.
-
-```json
-{
-  "SERVERLESS_RUNTIME": {
-    "NAME": "Example Serverless Runtime",
-    "FAAS": {
-      "CPU": 1,
-      "MEMORY": 128,
-      "DISK_SIZE": 1024,
-      "FLAVOUR": "nature"
-    },
-    "DAAS": {
-      "CPU": 1,
-      "MEMORY": 128,
-      "DISK_SIZE": 1024,
-      "FLAVOUR": "s3"
-    },
-    "SCHEDULING": {},
-    "DEVICE_INFO": {}
-  }
-}
-```
-
-### Usage
-
-#### Create a Serverless Runtime
-
-For the creation and update calls you must pass a schema compatible json
+For the Create and Update operations you must pass a schema compatible json on the Body
 
 ```json
 {
@@ -142,6 +82,66 @@ For the creation and update calls you must pass a schema compatible json
 
 ```
 
+## CLI Client Tool
+
+The client tool `http_cli.rb` is a ruby http client that can be used to easily interact with the provision engine using the CLI. It is meant to be a convenient alternative to using curl. Change the variables USERNAME and PASSWORD inside the `SimpleHttpClient` class according to your credentials.
+
+```text
+client.rb [get|post|put|delete] <URI> <JSON file path (for POST and PUT only)>
+```
+
+For example
+
+```text
+./client.rb post http://localhost:1337/serverless-runtimes runtime_spec.json
+```
+
+However you can use any regular HTTP Client for this. Basic authentication is required.
+
+### Example runtime specifications
+
+FaaS only runtime. Resulting service will create a VM with the default nature role VM Template contents.
+
+```json
+{
+  "SERVERLESS_RUNTIME": {
+    "FAAS": {
+      "FLAVOUR": "nature"
+    },
+    "SCHEDULING": {},
+    "DEVICE_INFO": {}
+  }
+}
+```
+
+FaaS + DaaS + Custom VM requirements + Name.
+
+```json
+{
+  "SERVERLESS_RUNTIME": {
+    "NAME": "Example Serverless Runtime",
+    "FAAS": {
+      "CPU": 1,
+      "MEMORY": 128,
+      "DISK_SIZE": 1024,
+      "FLAVOUR": "nature"
+    },
+    "DAAS": {
+      "CPU": 1,
+      "MEMORY": 128,
+      "DISK_SIZE": 1024,
+      "FLAVOUR": "s3"
+    },
+    "SCHEDULING": {},
+    "DEVICE_INFO": {}
+  }
+}
+```
+
+## Usage
+
+### Create a Serverless Runtime
+
 Create minimal runtime
 
 ```json
@@ -206,7 +206,7 @@ Create a complex runtime
 }
 ```
 
-#### Get detailed Serverless Runtime information
+### Get detailed Serverless Runtime information
 
 ```json
 ./http_cli.rb get http://localhost:1337/serverless-runtimes/807                                                         5s
