@@ -1,70 +1,49 @@
 ## Installation
 
-
-Execute `./install.sh`. The installer will take care of
-
+Clong the git repository and execute `./install.sh`. The installer will take care of
 
 - installing the required dependencies
 - distributing the default configuration
 - distributing the engine libraries and executables
 
-
 By default, files are installed by symlinking from the github repository directory to the installation directories. You can use `./install.sh copy` to issue a file copy instead.
-
 
 ### Permissions
 
+Write permissions are required on the following directories
 
-Write permissions are required on the following directories as a regular user
-
-
-- `/opt`
-- `/var/log/`
-
-
-These require sudo
-
-
-- `/etc`
-- `/usr/local/bin`
-
+- `/opt` # installation
+- `/var/log/` # logs
+- `/etc` # configuration
+- `/usr/local/bin` # server executable
 
 ### Dependencies
 
-
 The following ruby gems are required. They will be installed automatically by `./install.sh`.
-
 
 - sinatra
 - logger
 - json-schema
 - opennebula
 
-
 ### Pre requirements
 
 You can customize the engine server at `/etc/provision-engine/engine.conf`
 
-
 ## Service control
-
 
 Execute `provision-engine start` and `provision-engine stop` to start the engine stop it respectively.
 
-
-```log
+```text
 ~  provision-engine-server start
 provision-engine-server started
 ~  provision-engine-server stop
 provision-engine-server stopped
 ```
 
-
 ### Logs
 
-
 The log files for the different engine components can be found at `/var/log/provision-engine/`.
-
 
 ```yaml
 # Log debug level
@@ -74,13 +53,11 @@ The log files for the different engine components can be found at `/var/log/prov
 # - file: log to log file
 # - syslog: log to syslog
 :log:
-:level: 0
+:level: 1
 :system: 'file'
 ```
 
-
 Engine specific logs are written to the file `engine.log`. These contain information related to the API Calls. You can inspect return codes, execution steps, requests and response bodies in there.
-
 
 ```log
  Logfile created on 2023-09-06 10:51:55 -0600 by logger.rb/v1.5.3
@@ -363,7 +340,6 @@ This log rotates every time a provision engine is started.
 
 Each time a call is issued, the engine uses a component called the CloudClient which takes care of interacting with OpenNebula. These interactions are logged to `CloudClient.log`
 
-
 ```log
 # Logfile created on 2023-08-28 18:31:50 -0600 by logger.rb/v1.5.3
 I, [2023-08-28 18:31:50 #2724] INFO -- : Initializing Provision Engine component: CloudClient
@@ -378,11 +354,15 @@ I, [2023-08-28 18:31:52 #2724] INFO -- : Created Serverless Runtime Document
 
 This log rotates every time an engine call is issued.
 
-The REST API is built with sinatra. You can find the sinatra logs at `api.log`. These are mostly required to look for possible server exceptions or crashes. Unlike the previous logs this one doesn't rotate. Every time the engine is started it will overwrite the previous file.
+The REST API is built with sinatra. You can find the sinatra stdout and stderr output at `api.log`. These are mostly required to look for possible server exceptions or crashes. Unlike the previous logs this one doesn't rotate. Every time the engine is started it will overwrite the previous file.
 
+## Update
+
+- Stop the provision engine `provision-engine server stop`
+- Update local git repository
+- Check out `share/etc/engine.conf` in the git repository for possible new configuration parameters
+- Start provision engine `provision-engine server start`
 
 ## Uninstall
 
-
 Execute `./install.sh clean`. It will only remove the engine libraries. Gem dependencies and configuration will remain installed. Alternatively issue `./install.sh clean purge` to remove everything. The gems will be removed unless they are required by other gems already installed in the system.
-

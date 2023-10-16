@@ -1,18 +1,31 @@
-## How to use the Client Tool
+## REST API Endpoints
 
-```
+| Action                      | Method | Endpoint                      | Request Body                                         | Response                                      |
+|-----------------------------|--------|-------------------------------|------------------------------------------------------|-----------------------------------------------|
+| Create Serverless Runtime   | POST   | /serverless-runtimes          | JSON representation of the serverless-runtime object | Status code 201 (Created) with the created serverless-runtime object |
+| Retrieve Serverless Runtime | GET    | /serverless-runtimes/{id}     | -                                                    | Status code 200 (OK) with the serverless-runtime object               |
+| Update Serverless Runtime   | PUT    | /serverless-runtimes/{id}     | JSON representation of the updated serverless-runtime object | Status code 200 (OK) with the updated serverless-runtime object       |
+| Delete Serverless Runtime   | DELETE | /serverless-runtimes/{id}     | -                                                    | Status code 204 (No Content) if successful                             |
+
+## CLI Client Tool
+
+The client tool `http_cli.rb` is a ruby http client that can be used to easily interact with the provision engine using the CLI. It is meant to be a convenient alternative to using curl. Change the variables USERNAME and PASSWORD inside the `SimpleHttpClient` class according to your credentials.
+
+```text
 client.rb [get|post|put|delete] <URI> <JSON file path (for POST and PUT only)>
 ```
 
 For example
 
-```
+```text
 ./client.rb post http://localhost:1337/serverless-runtimes runtime_spec.json
 ```
 
-Example runtime specifications 
+However you can use any regular HTTP Client for this. Basic authentication is required.
 
-Minimal
+### Example runtime specifications
+
+FaaS only runtime. Resulting service will create a VM with the default nature role VM Template contents.
 
 ```json
 {
@@ -26,8 +39,7 @@ Minimal
 }
 ```
 
-
-FaaS + DaaS + Custom VM requirements + Name
+FaaS + DaaS + Custom VM requirements + Name.
 
 ```json
 {
@@ -51,16 +63,9 @@ FaaS + DaaS + Custom VM requirements + Name
 }
 ```
 
-## REST API endpoints
+### Usage
 
-| Action                      | Method | Endpoint                      | Request Body                                         | Response                                      |
-|-----------------------------|--------|-------------------------------|------------------------------------------------------|-----------------------------------------------|
-| Create Serverless Runtime   | POST   | /serverless-runtimes          | JSON representation of the serverless-runtime object | Status code 201 (Created) with the created serverless-runtime object |
-| Retrieve Serverless Runtime | GET    | /serverless-runtimes/{id}     | -                                                    | Status code 200 (OK) with the serverless-runtime object               |
-| Update Serverless Runtime   | PUT    | /serverless-runtimes/{id}     | JSON representation of the updated serverless-runtime object | Status code 200 (OK) with the updated serverless-runtime object       |
-| Delete Serverless Runtime   | DELETE | /serverless-runtimes/{id}     | -                                                    | Status code 204 (No Content) if successful                             |
-
-### Examples
+#### Create a Serverless Runtime
 
 For the creation and update calls you must pass a schema compatible json
 
@@ -71,65 +76,62 @@ For the creation and update calls you must pass a schema compatible json
     "SERVERLESS_RUNTIME": {
       "type": "object",
       "properties": {
-        "NAME": {
-          "type": "string"
-        },
+        "NAME": { "type": "string" },
+        "ID": { "type": "integer" },
+        "SERVICE_ID": { "type": "integer" },
         "FAAS": {
           "type": "object",
           "properties": {
-            "CPU": {
-              "type": "integer"
+            "FLAVOUR": { "type": "string" },
+            "CPU": { "type": "number" },
+            "VCPU": { "type": "float" },
+            "MEMORY": { "type": "integer" },
+            "DISK_SIZE": { "type": "integer" },
+            "VM_ID": { "type": "integer" },
+            "STATE": {
+              "type": "string",
+              "enum": ["PENDING", "RUNNING", "UPDATING", "ERROR"]
             },
-            "MEMORY": {
-              "type": "integer"
-            },
-            "DISK_SIZE": {
-              "type": "integer"
-            },
-            "FLAVOUR": {
-              "type": "string"
-            }
+            "ENDPOINT": { "oneOf": [{ "type": "string" }, { "type": "null" }] }
           },
           "required": ["FLAVOUR"]
         },
         "DAAS": {
-          "type": "object",
-          "properties": {
-            "CPU": {
-              "type": "integer"
+          "oneOf": [
+            {
+              "type": "object",
+              "properties": {
+                "FLAVOUR": { "type": "string" },
+                "CPU": { "type": "number" },
+                "VCPU": { "type": "integer" },
+                "MEMORY": { "type": "integer" },
+                "DISK_SIZE": { "type": "integer" },
+                "VM_ID": { "type": "integer" },
+                "STATE": {
+                  "type": "string",
+                  "enum": ["PENDING", "RUNNING", "UPDATING", "ERROR"]
+                },
+                "ENDPOINT": {
+                  "oneOf": [{ "type": "string" }, { "type": "null" }]
+                }
+              },
+              "required": ["FLAVOUR"]
             },
-            "MEMORY": {
-              "type": "integer"
-            },
-            "DISK_SIZE": {
-              "type": "integer"
-            },
-            "FLAVOUR": {
-              "type": "string"
-            }
-          },
-          "required": ["FLAVOUR"]
+            { "type": "null" }
+          ]
         },
         "SCHEDULING": {
           "type": "object",
           "properties": {
-            "POLICY": {
-              "type": "string"
-            },
-            "REQUIREMENTS": {
-              "type": "string"
-            }
+            "POLICY": { "type": "string" },
+            "REQUIREMENTS": { "type": "string" }
           }
         },
         "DEVICE_INFO": {
           "type": "object",
           "properties": {
-            "LATENCY_TO_PE": {
-              "type": "integer"
-            },
-            "GEOGRAPHIC_LOCATION": {
-              "type": "string"
-            }
+            "LATENCY_TO_PE": { "type": "integer" },
+            "GEOGRAPHIC_LOCATION": { "type": "string" }
           }
         }
       },
@@ -140,163 +142,103 @@ For the creation and update calls you must pass a schema compatible json
 
 ```
 
-#### Create minimal runtime
+Create minimal runtime
 
-```
-./src/client/client.rb post http://localhost:1337/serverless-runtimes ./tests/example_runtime_definition.json                    
+```json
+/http_cli.rb post http://localhost:1337/serverless-runtimes ../../tests/templates/sr_faas_minimal.json
 {
-  "DOCUMENT": {
-    "ID": "87",
-    "UID": "0",
-    "GID": "0",
-    "UNAME": "oneadmin",
-    "GNAME": "oneadmin",
-    "NAME": "nature_0a151b1a-c7ec-446d-a657-7b855e24cc75",
-    "TYPE": "1337",
-    "PERMISSIONS": {
-      "OWNER_U": "1",
-      "OWNER_M": "1",
-      "OWNER_A": "0",
-      "GROUP_U": "0",
-      "GROUP_M": "0",
-      "GROUP_A": "0",
-      "OTHER_U": "0",
-      "OTHER_M": "0",
-      "OTHER_A": "0"
+  "SERVERLESS_RUNTIME": {
+    "NAME": "Function_3c007555-cf5d-4ee4-a1ac-49ab99955216",
+    "ID": 805,
+    "FAAS": {
+      "FLAVOUR": "Function",
+      "VM_ID": 562,
+      "STATE": "PENDING",
+      "ENDPOINT": null,
+      "CPU": 0.1,
+      "VCPU": 0,
+      "MEMORY": 128,
+      "DISK_SIZE": 200
     },
-    "TEMPLATE": {
-      "BODY": {
-        "FAAS": {
-          "FLAVOUR": "nature",
-          "ENDPOINT": "http://localhost:1339",
-          "VM_ID": "120",
-          "STATE": "PENDING",
-          "CPU": "1",
-          "MEMORY": "128",
-          "DISK_SIZE": "256"
-        },
-        "SCHEDULING": {
-        },
-        "DEVICE_INFO": {
-        },
-        "SERVICE_ID": "86",
-        "registration_time": 1693271442
-      }
-    }
+    "SCHEDULING": {
+    },
+    "DEVICE_INFO": {
+    },
+    "SERVICE_ID": 804
   }
 }
 ```
 
-#### Create complex runtime
+Create a complex runtime
 
-```
-./src/client/client.rb post http://localhost:1337/serverless-runtimes ./tests/example_runtime_definition.json                    
+```json
+./http_cli.rb post http://localhost:1337/serverless-runtimes ../../tests/templates/sr_daas_capacity.json                4s
 {
-  "DOCUMENT": {
-    "ID": "89",
-    "UID": "0",
-    "GID": "0",
-    "UNAME": "oneadmin",
-    "GNAME": "oneadmin",
-    "NAME": "Example Serverless Runtime",
-    "TYPE": "1337",
-    "PERMISSIONS": {
-      "OWNER_U": "1",
-      "OWNER_M": "1",
-      "OWNER_A": "0",
-      "GROUP_U": "0",
-      "GROUP_M": "0",
-      "GROUP_A": "0",
-      "OTHER_U": "0",
-      "OTHER_M": "0",
-      "OTHER_A": "0"
+  "SERVERLESS_RUNTIME": {
+    "NAME": "Function and Data as a Service",
+    "ID": 807,
+    "FAAS": {
+      "CPU": 0.11,
+      "VCPU": 2,
+      "MEMORY": 133,
+      "DISK_SIZE": 1025,
+      "FLAVOUR": "Function",
+      "VM_ID": 563,
+      "STATE": "PENDING",
+      "ENDPOINT": null
     },
-    "TEMPLATE": {
-      "BODY": {
-        "NAME": "Example Serverless Runtime",
-        "FAAS": {
-          "CPU": "1",
-          "MEMORY": "128",
-          "DISK_SIZE": "256",
-          "FLAVOUR": "nature",
-          "ENDPOINT": "http://localhost:1339",
-          "VM_ID": "121",
-          "STATE": "PENDING"
-        },
-        "DAAS": {
-          "CPU": "1",
-          "MEMORY": "128",
-          "DISK_SIZE": "256",
-          "FLAVOUR": "s3",
-          "ENDPOINT": "http://localhost:1339",
-          "VM_ID": "122",
-          "STATE": "PENDING"
-        },
-        "SCHEDULING": {
-        },
-        "DEVICE_INFO": {
-        },
-        "SERVICE_ID": "88",
-        "registration_time": 1693271524
-      }
-    }
+    "DAAS": {
+      "CPU": 0.33,
+      "VCPU": 1,
+      "MEMORY": 197,
+      "DISK_SIZE": 1337,
+      "FLAVOUR": "Data",
+      "VM_ID": 564,
+      "STATE": "PENDING",
+      "ENDPOINT": null
+    },
+    "SCHEDULING": {
+    },
+    "DEVICE_INFO": {
+    },
+    "SERVICE_ID": 806
   }
 }
 ```
 
-#### Get runtime information
+#### Get detailed Serverless Runtime information
 
-```
-./src/client/client.rb get http://localhost:1337/serverless-runtimes/89                                                          
+```json
+./http_cli.rb get http://localhost:1337/serverless-runtimes/807                                                         5s
 {
-  "DOCUMENT": {
-    "ID": "89",
-    "UID": "0",
-    "GID": "0",
-    "UNAME": "oneadmin",
-    "GNAME": "oneadmin",
-    "NAME": "Example Serverless Runtime",
-    "TYPE": "1337",
-    "PERMISSIONS": {
-      "OWNER_U": "1",
-      "OWNER_M": "1",
-      "OWNER_A": "0",
-      "GROUP_U": "0",
-      "GROUP_M": "0",
-      "GROUP_A": "0",
-      "OTHER_U": "0",
-      "OTHER_M": "0",
-      "OTHER_A": "0"
+  "SERVERLESS_RUNTIME": {
+    "NAME": "Function and Data as a Service",
+    "ID": 807,
+    "FAAS": {
+      "CPU": 0.11,
+      "VCPU": 2,
+      "MEMORY": 133,
+      "DISK_SIZE": 1025,
+      "FLAVOUR": "Function",
+      "VM_ID": 563,
+      "STATE": "RUNNING",
+      "ENDPOINT": null
     },
-    "TEMPLATE": {
-      "BODY": {
-        "NAME": "Example Serverless Runtime",
-        "FAAS": {
-          "CPU": "1",
-          "MEMORY": "128",
-          "DISK_SIZE": "256",
-          "FLAVOUR": "nature",
-          "ENDPOINT": "http://localhost:1339",
-          "VM_ID": "121",
-          "STATE": "PENDING"
-        },
-        "DAAS": {
-          "CPU": "1",
-          "MEMORY": "128",
-          "DISK_SIZE": "256",
-          "FLAVOUR": "s3",
-          "ENDPOINT": "http://localhost:1339",
-          "VM_ID": "122",
-          "STATE": "PENDING"
-        },
-        "SCHEDULING": {
-        },
-        "DEVICE_INFO": {
-        },
-        "SERVICE_ID": "88",
-        "registration_time": 1693271524
-      }
-    }
+    "DAAS": {
+      "CPU": 0.33,
+      "VCPU": 1,
+      "MEMORY": 197,
+      "DISK_SIZE": 1337,
+      "FLAVOUR": "Data",
+      "VM_ID": 564,
+      "STATE": "RUNNING",
+      "ENDPOINT": null
+    },
+    "SCHEDULING": {
+    },
+    "DEVICE_INFO": {
+    },
+    "SERVICE_ID": 806
   }
 }
 ```
