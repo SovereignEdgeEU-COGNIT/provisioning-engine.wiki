@@ -1,10 +1,10 @@
 ## REST API Endpoints
 
-The API documentation can be found at [SwaggerHub](https://app.swaggerhub.com/apis-docs/dann1/ProvisionEngine/0.9.11).
+The API documentation can be found at [SwaggerHub](https://app.swaggerhub.com/apis-docs/dann1/ProvisionEngine/0.10.0).
 
 ## CLI Client Tool
 
-The client tool `http_cli.rb` is a ruby http client that can be used to easily interact with the provision engine using the CLI. It is meant to be a convenient alternative to using curl. Change the variables USERNAME and PASSWORD inside the `SimpleHttpClient` class according to your credentials.
+The client tool `http_cli.rb` is an http client that can be used to easily interact with the provision engine using the CLI. It is meant to be a convenient alternative to using curl when testing the REST API. The credentials are loaded from `~/.provision_engine_auth` and should be stored as `user:password`.
 
 ```text
 client.rb [get|post|put|delete] <URI> <JSON file path (for POST and PUT only)>
@@ -66,17 +66,17 @@ Create minimal runtime
 
 ```json
 /http_cli.rb post http://localhost:1337/serverless-runtimes ../../tests/templates/sr_faas_minimal.json
+Response Code: 201
 {
   "SERVERLESS_RUNTIME": {
-    "NAME": "Function_3c007555-cf5d-4ee4-a1ac-49ab99955216",
-    "ID": 805,
+    "NAME": "Function_831fb29b-bf5c-4b74-8dff-a1e2efc2e892",
+    "ID": 1489,
     "FAAS": {
       "FLAVOUR": "Function",
-      "VM_ID": 562,
+      "VM_ID": 945,
       "STATE": "PENDING",
-      "ENDPOINT": null,
-      "CPU": 0.1,
-      "VCPU": 0,
+      "ENDPOINT": "",
+      "CPU": 0,
       "MEMORY": 128,
       "DISK_SIZE": 200
     },
@@ -84,7 +84,7 @@ Create minimal runtime
     },
     "DEVICE_INFO": {
     },
-    "SERVICE_ID": 804
+    "SERVICE_ID": 1488
   }
 }
 ```
@@ -92,36 +92,35 @@ Create minimal runtime
 Create a complex runtime
 
 ```json
-./http_cli.rb post http://localhost:1337/serverless-runtimes ../../tests/templates/sr_daas_capacity.json                4s
+./http_cli.rb post http://localhost:1337/serverless-runtimes ../../tests/templates/sr_daas_capacity.json
+Response Code: 201
 {
   "SERVERLESS_RUNTIME": {
     "NAME": "Function and Data as a Service",
-    "ID": 807,
+    "ID": 1491,
     "FAAS": {
-      "CPU": 0.11,
-      "VCPU": 2,
+      "CPU": 2,
       "MEMORY": 133,
       "DISK_SIZE": 1025,
-      "FLAVOUR": "Function",
-      "VM_ID": 563,
+      "FLAVOUR": "Function-Data",
+      "VM_ID": 946,
       "STATE": "PENDING",
-      "ENDPOINT": null
+      "ENDPOINT": ""
     },
     "DAAS": {
-      "CPU": 0.33,
-      "VCPU": 1,
+      "CPU": 3,
       "MEMORY": 197,
       "DISK_SIZE": 1337,
       "FLAVOUR": "Data",
-      "VM_ID": 564,
+      "VM_ID": 947,
       "STATE": "PENDING",
-      "ENDPOINT": null
+      "ENDPOINT": ""
     },
     "SCHEDULING": {
     },
     "DEVICE_INFO": {
     },
-    "SERVICE_ID": 806
+    "SERVICE_ID": 1490
   }
 }
 ```
@@ -129,36 +128,35 @@ Create a complex runtime
 ### Get detailed Serverless Runtime information
 
 ```json
-./http_cli.rb get http://localhost:1337/serverless-runtimes/807                                                         5s
+./http_cli.rb get http://localhost:1337/serverless-runtimes/1491
+Response Code: 200
 {
   "SERVERLESS_RUNTIME": {
     "NAME": "Function and Data as a Service",
-    "ID": 807,
+    "ID": 1491,
     "FAAS": {
-      "CPU": 0.11,
-      "VCPU": 2,
+      "CPU": 2,
       "MEMORY": 133,
       "DISK_SIZE": 1025,
-      "FLAVOUR": "Function",
-      "VM_ID": 563,
+      "FLAVOUR": "Function-Data",
+      "VM_ID": 946,
       "STATE": "RUNNING",
-      "ENDPOINT": null
+      "ENDPOINT": ""
     },
     "DAAS": {
-      "CPU": 0.33,
-      "VCPU": 1,
+      "CPU": 3,
       "MEMORY": 197,
       "DISK_SIZE": 1337,
       "FLAVOUR": "Data",
-      "VM_ID": 564,
+      "VM_ID": 947,
       "STATE": "RUNNING",
-      "ENDPOINT": null
+      "ENDPOINT": ""
     },
     "SCHEDULING": {
     },
     "DEVICE_INFO": {
     },
-    "SERVICE_ID": 806
+    "SERVICE_ID": 1490
   }
 }
 ```
