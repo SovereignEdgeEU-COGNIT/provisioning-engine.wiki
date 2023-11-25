@@ -1,6 +1,6 @@
-## Installation
+## Install
 
-Clong the git repository and execute `./install.sh`. The installer will take care of
+Clone the git repository and execute `./install.sh`. The installer will take care of
 
 - installing the required dependencies
 - distributing the default configuration
@@ -26,11 +26,77 @@ The following ruby gems are required. They will be installed automatically by `.
 - json-schema
 - opennebula
 
-### Pre requirements
+### SSL Encryption
+
+For ecrypting the connection between the Device Client and the Engine Endpoint you can deploy the engine infrastructure in a private network and expose services to the internet using a web server. This guide assumes you have a root SSH connection to the `vpn-router-lb` machine.
+
+                        Public Internet
+                               |
+                               |
+                    +----------+----------+
+                    |   <Public IPv4>     |
+                    |   <Public IPv6>     |
+                    |   vpn-router-lb     |
+                    |     10.10.10.1      |
+                    +----------+----------+
+                               |
+                               |
+                               | 10.10.10.0/24
+             +-----------------+-----------------+
+             |                 |                 |
+    +--------v-------+ +-------v-------+ +-------v-------+
+    | opennebula-    | |   scheduler    | | provisioning |
+    | frontend       | |                | | engine       |
+    | 10.10.10.2     | |   10.10.10.3   | | 10.10.10.4   |
+    +----------------+ +----------------+ +--------------+
+
+### Install nginx
+
+Install [nginx-proxy-manager](https://hub.docker.com/r/jc21/nginx-proxy-manager) with the following configuration.
+
+```yaml
+version: '3.8'
+services:
+  app:
+    image: 'jc21/nginx-proxy-manager:latest'
+    restart: unless-stopped
+    ports:
+      - '80:80'
+      - '127.0.0.1:81:81'
+      - '443:443'
+      - '1337:1337'
+    volumes:
+      - ./data:/data
+      - ./letsencrypt:/etc/letsencrypt
+```
+
+#### Configure nginx
+
+The connect to the UI, first redirect the management port through SSH to your user machine localhost. Is a good idea to avoid exposing management publicly.
+
+```text
+ssh -L8081:localhost:81 root@<your_public_ip>
+```
+
+then access `http://localhost:8081/`
+
+![Alt text](img/dashboard.png)
+
+Add a Proxy Host entry with your SSL certificate
+
+![Alt text](img/proxy_host.png)
+
+Add a redirection to the Provision Engine machine
+
+![Alt text](img/stream.png)
+
+You should now be able see the Provision Engine endpoint exposed on your domain.
+
+## Operate
 
 You can customize the engine server at `/etc/provision-engine/engine.conf`
 
-## Service control
+### Service control
 
 Execute `provision-engine start` and `provision-engine stop` to start the engine stop it respectively.
 
