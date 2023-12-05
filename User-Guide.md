@@ -1,6 +1,6 @@
 ## REST API Endpoints
 
-The API documentation can be found at [SwaggerHub](https://app.swaggerhub.com/apis-docs/dann1/ProvisionEngine/0.10.0).
+The API documentation can be found at [SwaggerHub](https://app.swaggerhub.com/apis-docs/dann1/ProvisionEngine/1.0.0).
 
 ## CLI Client Tool
 

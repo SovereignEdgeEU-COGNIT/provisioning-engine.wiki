@@ -428,6 +428,7 @@ The REST API is built with sinatra. You can find the sinatra stdout and stderr o
 - Update local git repository
 - Check out `share/etc/engine.conf` in the git repository for possible new configuration parameters
 - Start provision engine `provision-engine server start`
+- Check the logs at `/var/log/provision-engine/engine.log` and `/var/log/provision-engine/api.log` to make sure there are no errors after the update
 
 ## Uninstall
 
