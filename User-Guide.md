@@ -1,6 +1,6 @@
 ## REST API Endpoints
 
-The API documentation can be found at [SwaggerHub](https://app.swaggerhub.com/apis-docs/dann1/ProvisionEngine/1.0.0).
+The API documentation can be found at [SwaggerHub](https://app.swaggerhub.com/apis-docs/dann1/ProvisionEngine/1.3.0).
 
 ## CLI Client Tool
 
@@ -65,7 +65,7 @@ FaaS + DaaS + Custom VM requirements + Name.
 Create minimal runtime
 
 ```json
-/http_cli.rb post http://localhost:1337/serverless-runtimes ../../tests/templates/sr_faas_minimal.json
+./http_cli.rb post http://localhost:1337/serverless-runtimes ../../tests/templates/sr_faas_minimal.json
 Response Code: 201
 {
   "SERVERLESS_RUNTIME": {
@@ -157,6 +157,41 @@ Response Code: 200
     "DEVICE_INFO": {
     },
     "SERVICE_ID": 1490
+  }
+}
+```
+
+### Update a Serverless Runtime
+
+The update operation can perform several tasks
+
+- Resizing the hardware of an SR
+  - CPU
+  - Memory
+  - Disk
+- Rename the SR
+- Specify new DEVICE_INFO and SCHEDULING parameters
+- Perform an automatic recovery in case of error detection
+
+Every time an update is performed the provision engine will verify the SR template being sent and based on the differences between the current SR definition and the desired SR definition, it will perform the requested changes. If changes are made, the definition will be updated and the SR instance will be rescheduled to the most suitable hosts. This process should be seamless.
+
+```json
+./http_cli.rb put http://localhost:1337/serverless-runtimes/501 ../../tests/templates/sr_faas_capacity.json
+Response Code: 200
+{
+  "SERVERLESS_RUNTIME": {
+    "NAME": "Function as a Service",
+    "ID": 501,
+    "FAAS": {
+      "FLAVOUR": "Function",
+      "VM_ID": 304,
+      "STATE": "RUNNING",
+      "CPU": 3,
+      "MEMORY": 177,
+      "DISK_SIZE": 1338,
+      "ENDPOINT": ""
+    },
+    "SERVICE_ID": 500
   }
 }
 ```
