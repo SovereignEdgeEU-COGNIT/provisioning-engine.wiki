@@ -89,6 +89,23 @@ Response Code: 201
 }
 ```
 
+Once the SR instance is created, the credentials of the client issuing the API Call can be found inside the VMs backing the SR. The device `/dev/sr0` contains a CD-ROM that can be mounted. When mounted, a file called `context.sh` will appear. That file will contain a bash variable called `SR_AUTH` wich contains the credentials of the client as `user:password` encoded in base64.
+
+An example follows with credentials `oneadmin:opennebula`
+
+```bash
+localhost:~# lsblk
+NAME   MAJ:MIN RM  SIZE RO TYPE MOUNTPOINTS
+sr0     11:0    1  364K  0 rom
+vda    253:0    0    1G  0 disk
+└─vda1 253:1    0 1023M  0 part /
+localhost:~# mount /dev/sr0 /mnt/
+mount: /mnt: WARNING: source write-protected, mounted read-only.
+localhost:~# grep SR_AUTH | /mnt/context.sh
+localhost:~# cat /mnt/context.sh | grep SR_AUTH | cut -d "'" -f 2 | base64 -d
+oneadmin:opennebulalocalhost:~#
+```
+
 Create a complex runtime
 
 ```json
