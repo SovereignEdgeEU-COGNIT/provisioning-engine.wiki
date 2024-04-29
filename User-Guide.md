@@ -212,3 +212,18 @@ Response Code: 200
   }
 }
 ```
+## State Machine
+
+```mermaid
+stateDiagram-v2
+    [*] --> PENDING: Deploy Function
+    PENDING --> [*]: Deployment failure
+    PENDING --> RUNNING: Deployment Complete
+    RUNNING --> UPDATING: Update Function
+    UPDATING --> RUNNING: Function Updated
+    RUNNING --> ERROR: Failure Detected
+    ERROR --> RUNNING: Recovery Successful
+    ERROR --> ERROR: Recovery Failed
+    UPDATING --> ERROR: Update Failure
+```
+
